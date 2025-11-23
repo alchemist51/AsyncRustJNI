@@ -36,6 +36,9 @@ public class Main {
             System.out.println(task1.get());
             System.out.println(task2.get());
             
+            // Wait for spawned Rust tasks to complete
+            Thread.sleep(2000);
+            
             executor.shutdown();
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
