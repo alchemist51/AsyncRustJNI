@@ -2,6 +2,15 @@ use jni::objects::{JClass, JString};
 use jni::sys::jstring;
 use jni::JNIEnv;
 use tokio::time::{sleep, Duration};
+use std::sync::OnceLock;
+
+static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+
+fn get_runtime() -> &'static tokio::runtime::Runtime {
+    RUNTIME.get_or_init(|| {
+        tokio::runtime::Runtime::new().unwrap()
+    })
+}
 
 #[no_mangle]
 pub extern "system" fn Java_org_example_RustJNI_hello<'local>(
@@ -28,8 +37,7 @@ pub extern "system" fn Java_org_example_RustJNI_asyncTask<'local>(
     env: JNIEnv<'local>,
     _class: JClass<'local>,
 ) -> jstring {
-    let rt = tokio::runtime::Runtime::new().unwrap();
-    let result = rt.block_on(async {
+    let result = get_runtime().block_on(async {
         for _i in 1..=5 {
             sleep(Duration::from_millis(100)).await;
             println!("Async task running: 100");
@@ -49,8 +57,7 @@ pub extern "system" fn Java_org_example_RustJNI_longAsyncTask<'local>(
     env: JNIEnv<'local>,
     _class: JClass<'local>,
 ) -> jstring {
-    let rt = tokio::runtime::Runtime::new().unwrap();
-    let result = rt.block_on(async {
+    let result = get_runtime().block_on(async {
         for _i in 1..=2 {
             sleep(Duration::from_millis(500)).await;
         }
